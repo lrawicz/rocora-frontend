@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Location, LocationStatus } from '../interfaces/location';
-import { getAllLocations, createLocation } from '../services/locationService';
-import { Building } from '../interfaces/building';
-import { getAllBuildings } from '../services/buildingService';
+import { getAllLocations, createLocation, updateLocation, removeLocation } from '../services/locationService';
+
+import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import LocationForm from '../components/forms/LocationForm';
+import { Table, Button, Modal, message } from 'antd';
 import { Pagination } from '../interfaces/pagination';
-import { Table } from 'antd';
 
 const LocationsPage: React.FC = () => {
   const [locations, setLocations] = useState<Pagination<Location>>({
@@ -13,33 +14,60 @@ const LocationsPage: React.FC = () => {
       page: 0,
       limit: 0
     });
-  const [newLocation, setNewLocation] = useState(
-    { 
-      name: '', 
-      status: 'DISPONIBLE_PARA_ALQUILAR' as LocationStatus,
-      additionalInfo: '', 
-      buildingId: 0 
-    });
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [editingLocation, setEditingLocation] = useState<Location | null>(null);
+
+  const fetchLocations = async () => {
+    const data = await getAllLocations(currentPage, pageSize);
+    setLocations(data);
+  };
 
   useEffect(() => {
-    const fetchLocations = async () => {
-      const data = await getAllLocations(currentPage, pageSize);
-      setLocations(data);
-    };
-    // const fetchBuildings = async () => {
-    //   const data = await getAllBuildings();
-    //   setBuildings(data);
-    // };
     fetchLocations();
-    // fetchBuildings();
   }, [currentPage, pageSize]);
 
-  const handleCreateLocation = async () => {
-    await createLocation(newLocation);
-    // setLocations([...locations, createdLocation]);
-    setCurrentPage(1);
+  const handleCreate = () => {
+    setEditingLocation(null);
+    setIsModalVisible(true);
+  };
+
+  const handleEdit = (location: Location) => {
+    setEditingLocation(location);
+    setIsModalVisible(true);
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await removeLocation(id);
+      message.success('Location deleted successfully');
+      fetchLocations();
+    } catch (error) {
+      message.error('Failed to delete location');
+    }
+  };
+
+  const handleSave = async (location: Location) => {
+    try {
+      const data:any = {...location, buildingId: location.building.id}
+      delete data["building"]
+      if (editingLocation) {
+        await updateLocation(editingLocation.id, data);
+        message.success('Location updated successfully');
+      } else {
+        await createLocation(data);
+        message.success('Location created successfully');
+      }
+      setIsModalVisible(false);
+      fetchLocations();
+    } catch (error) {
+      message.error('Failed to save location');
+    }
+  };
+
+  const handleCancel = () => {
+    setIsModalVisible(false);
   };
 
   const columns = [
@@ -63,6 +91,16 @@ const LocationsPage: React.FC = () => {
       dataIndex: ['building', 'direction'],
       key: 'building',
     },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (text: string, record: Location) => (
+        <div>
+          <EditOutlined style={{ fontSize: '20px', cursor: 'pointer' }} onClick={() => handleEdit(record)} />
+          <DeleteOutlined style={{ fontSize: '20px', marginLeft: '10px', cursor: 'pointer' }} onClick={() => handleDelete(record.id)} />
+        </div>
+      ),
+    },
   ];
 
   const handleTableChange = (pagination: any) => {
@@ -73,6 +111,9 @@ const LocationsPage: React.FC = () => {
   return (
     <div>
       <h1>Locations</h1>
+      <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate} style={{ marginBottom: '20px' }}>
+        Create Location
+      </Button>
       <Table 
         dataSource={locations.items} 
         columns={columns} 
@@ -83,6 +124,12 @@ const LocationsPage: React.FC = () => {
           total: locations.total,
         }}
         onChange={handleTableChange}
+      />
+      <LocationForm
+        visible={isModalVisible}
+        location={editingLocation}
+        onSave={handleSave}
+        onCancel={handleCancel}
       />
     </div>
   );
