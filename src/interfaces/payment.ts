@@ -1,6 +1,11 @@
 import { Contract } from './contract';
 
-export type PaymentType = "efectivo" | "transferencia";
+export const PAYMENT_TYPE = [
+  "efectivo",
+  "transferencia",
+] as const;
+
+export type PaymentType = typeof PAYMENT_TYPE[number];
 
 export interface Payment {
   id: number;

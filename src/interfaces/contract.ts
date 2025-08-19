@@ -7,7 +7,13 @@ export type TaskAmount = {
   months: number;
 };
 
-export type ContractStatus = "ACTIVO" | "VENCIDO" | "JUICIO";
+export const CONTRACT_STATUSES = [
+  "ACTIVO",
+  "VENCIDO",
+  "JUICIO"
+] as const;
+
+export type ContractStatus = typeof CONTRACT_STATUSES[number];
 
 export interface Contract {
   id: number;
