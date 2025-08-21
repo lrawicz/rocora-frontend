@@ -4,10 +4,11 @@ import { getAllLocations, createLocation, updateLocation, removeLocation } from 
 
 import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import LocationForm from '../../components/forms/LocationForm';
-import { Table, Button, Modal, message } from 'antd';
+import { Table, Button, message } from 'antd';
 import { Pagination } from '../../interfaces/pagination';
 import StringFilter from '../../components/filters/StringFilter';
 import EnumFilter from '../../components/filters/EnumFilter';
+import NumberFilter from '../../components/filters/NumberFilter';
 
 const LocationsPage: React.FC = () => {
   const [locations, setLocations] = useState<Pagination<Location>>({
@@ -85,6 +86,12 @@ const LocationsPage: React.FC = () => {
       title: 'ID',
       dataIndex: 'id',
       key: 'id',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <NumberFilter
+                                        {...props} 
+                                        element= {{dataIndex:'id', title:'id'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Name',

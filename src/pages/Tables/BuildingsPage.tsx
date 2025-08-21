@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Building } from '../../interfaces/building';
 import { getAllBuildings, createBuilding, removeBuilding, updateBuilding } from '../../services/buildingService';
 import { Pagination } from '../../interfaces/pagination';
-import { Table, Button, Modal, message, Input } from 'antd';
+import { Table, Button, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import BuildingForm from '../../components/forms/BuildingForm';
 import StringFilter from '../../components/filters/StringFilter';
+import NumberFilter from '../../components/filters/NumberFilter';
 
 const BuildingsPage: React.FC = () => {
   const [buildings, setBuildings] = useState<Pagination<Building>>({
@@ -81,6 +82,12 @@ const BuildingsPage: React.FC = () => {
       title: 'ID',
       dataIndex: 'id',
       key: 'id',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <NumberFilter
+                                        {...props} 
+                                        element= {{dataIndex:'id', title:'id'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Direction',

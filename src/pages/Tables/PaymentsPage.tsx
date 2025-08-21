@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Payment, PaymentType, PAYMENT_TYPE } from '../../interfaces/payment';
+import { Payment, PAYMENT_TYPE } from '../../interfaces/payment';
 import { getAllPayments, createPayment, updatePayment, removePayment } from '../../services/paymentService';
 
 import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import PaymentForm from '../../components/forms/PaymentForm';
-import { Table, Button, Modal, message, Input, Select } from 'antd';
+import { Table, Button, message, Input } from 'antd';
 import { Pagination } from '../../interfaces/pagination';
-
-const { Option } = Select;
+import NumberFilter from '../../components/filters/NumberFilter';
+import EnumFilter from '../../components/filters/EnumFilter';
+import DateFilter from '../../components/filters/DateFilter';
 
 const PaymentsPage: React.FC = () => {
   const [payments, setPayments] = useState<Pagination<Payment>>({
@@ -84,52 +85,46 @@ const PaymentsPage: React.FC = () => {
       title: 'ID',
       dataIndex: 'id',
       key: 'id',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <NumberFilter
+                                        {...props} 
+                                        element= {{dataIndex:'id', title:'id'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Date',
       dataIndex: 'date',
       key: 'date',
-      render: (date: string) => new Date(date).toLocaleDateString(),
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <DateFilter
+                                        {...props} 
+                                        element= {{dataIndex:'date', title:'date'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Amount',
       dataIndex: 'amount',
       key: 'amount',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <NumberFilter
+                                        {...props} 
+                                        element= {{dataIndex:'amount', title:'amount'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Type',
       dataIndex: 'type',
       key: 'type',
       filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <Select
-            placeholder="Select a type"
-            value={selectedKeys[0]}
-            onChange={value => setSelectedKeys(value ? [value] : [])}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          >
-            {PAYMENT_TYPE.map(type => (
-              <Option key={type} value={type}>{type}</Option>
-            ))}
-          </Select>
-          <Button
-            type="primary"
-            onClick={() => handleFilter('type', selectedKeys[0])}
-            icon={<SearchOutlined />}
-            size="small"
-            style={{ width: 90, marginRight: 8 }}
-          >
-            Search
-          </Button>
-          <Button onClick={() => {
-            clearFilters();
-            handleFilter('type', undefined);
-          }} size="small" style={{ width: 90 }}>
-            Reset
-          </Button>
-        </div>
-      ),
+      filterDropdown: (props: any) => <EnumFilter
+                                        options={PAYMENT_TYPE} 
+                                        {...props} 
+                                        element= {{dataIndex:'amount', title:'amount'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Location',

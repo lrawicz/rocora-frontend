@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
-import { Form, Input, Modal, DatePicker, Select, InputNumber } from 'antd';
-import { Payment, PAYMENT_TYPE, PaymentType } from '../../interfaces/payment';
+import { Form, Modal, DatePicker, Select, InputNumber } from 'antd';
+import { Payment, PAYMENT_TYPE } from '../../interfaces/payment';
 import { Contract } from '../../interfaces/contract';
 import { getAllContracts } from '../../services/contractService';
 import moment from 'moment';

@@ -8,11 +8,10 @@ import {
   LogoutOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
-import { Breadcrumb, Layout, Menu, theme, ConfigProvider } from 'antd';
-import {  MappingAlgorithm} from 'antd/es/theme';
+import {  Layout, Menu, theme, ConfigProvider } from 'antd';
 import { logout } from '../services/authService';
 
-const { Header, Content, Footer, Sider } = Layout;
+const { Content, Sider } = Layout;
 
 type MenuItem = Required<MenuProps>['items'][number];
 
@@ -42,7 +41,7 @@ const AppLayout: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const {
-    token: { colorBgContainer, borderRadiusLG },
+    token: { borderRadiusLG },
   } = theme.useToken();
 
   const handleMenuClick = ({ key }: { key: React.Key }) => {

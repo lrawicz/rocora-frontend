@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Form, Input, Modal, Select } from 'antd';
-import { Location, LOCATION_STATUSES, LocationStatus } from '../../interfaces/location';
+import { Location, LOCATION_STATUSES } from '../../interfaces/location';
 import { Building } from '../../interfaces/building';
 import { getAllBuildings } from '../../services/buildingService';
 

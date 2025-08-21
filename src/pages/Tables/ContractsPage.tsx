@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Contract, ContractStatus, CONTRACT_STATUSES } from '../../interfaces/contract';
+import { Contract, CONTRACT_STATUSES } from '../../interfaces/contract';
 import { getAllContracts, createContract, updateContract, removeContract } from '../../services/contractService';
 
 import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import ContractForm from '../../components/forms/ContractForm';
-import { Table, Button, Modal, message, Input, Select } from 'antd';
+import { Table, Button, message, Input } from 'antd';
 import { Pagination } from '../../interfaces/pagination';
-
-const { Option } = Select;
+import DateFilter from '../../components/filters/DateFilter';
+import StringFilter from '../../components/filters/StringFilter';
+import NumberFilter from '../../components/filters/NumberFilter';
+import EnumFilter from '../../components/filters/EnumFilter';
 
 const ContractsPage: React.FC = () => {
   const [contracts, setContracts] = useState<Pagination<Contract>>({
@@ -85,117 +87,67 @@ const ContractsPage: React.FC = () => {
       title: 'ID',
       dataIndex: 'id',
       key: 'id',
+      filterIcon: (filtered: boolean) => <SearchOutlined 
+        style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <NumberFilter
+        {...props} 
+        element= {{dataIndex:'id', title:'id'}} 
+        handleFilter={handleFilter}/>
     },
     {
       title: 'Tenant',
       dataIndex: 'tenant',
       key: 'tenant',
-      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            placeholder={`Search tenant`}
-            value={selectedKeys[0]}
-            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => handleFilter('tenant', selectedKeys[0])}
-            style={{ marginBottom: 8, display: 'block' }}
-          />
-          <Button
-            type="primary"
-            onClick={() => handleFilter('tenant', selectedKeys[0])}
-            icon={<SearchOutlined />}
-            size="small"
-            style={{ width: 90, marginRight: 8 }}
-          >
-            Search
-          </Button>
-          <Button onClick={() => {
-            clearFilters();
-            handleFilter('tenant', undefined);
-          }} size="small" style={{ width: 90 }}>
-            Reset
-          </Button>
-        </div>
-      ),
+      filterIcon: (filtered: boolean) => <SearchOutlined 
+        style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <StringFilter
+                                        {...props} 
+                                        element= {{dataIndex:'tenant', title:'tenant'}}
+                                        handleFilter={handleFilter}/>
     },
     {
       title: 'DNI',
       dataIndex: 'tenantDNI',
       key: 'tenantDNI',
       filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <Input
-            placeholder={`Search DNI`}
-            value={selectedKeys[0]}
-            onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-            onPressEnter={() => handleFilter('tenantDNI', selectedKeys[0])}
-            style={{ marginBottom: 8, display: 'block' }}
-          />
-          <Button
-            type="primary"
-            onClick={() => handleFilter('tenantDNI', selectedKeys[0])}
-            icon={<SearchOutlined />}
-            size="small"
-            style={{ width: 90, marginRight: 8 }}
-          >
-            Search
-          </Button>
-          <Button onClick={() => {
-            clearFilters();
-            handleFilter('tenantDNI', undefined);
-          }} size="small" style={{ width: 90 }}>
-            Reset
-          </Button>
-        </div>
-      ),
+      filterDropdown: (props: any) => <StringFilter
+                                        {...props} 
+                                        element= {{dataIndex:'tentantDni', title:'dni'}}
+                                        handleFilter={handleFilter}/>
     },
     {
       title: 'Start Date',
       dataIndex: 'startDate',
       key: 'startDate',
-      render: (date: string) => new Date(date).toLocaleDateString(),
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <DateFilter 
+                                        {...props} 
+                                        element= {{dataIndex:'startDate', title:'startDate'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'End Date',
       dataIndex: 'endDate',
       key: 'endDate',
-      render: (date: string) => new Date(date).toLocaleDateString(),
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <DateFilter 
+                                        {...props} 
+                                        element= {{dataIndex:'endDate', title:'endDate'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
       filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
-      filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: any) => (
-        <div style={{ padding: 8 }}>
-          <Select
-            placeholder="Select a status"
-            value={selectedKeys[0]}
-            onChange={value => setSelectedKeys(value ? [value] : [])}
-            style={{ width: 188, marginBottom: 8, display: 'block' }}
-          >
-            {CONTRACT_STATUSES.map(status => (
-              <Option key={status} value={status}>{status}</Option>
-            ))}
-          </Select>
-          <Button
-            type="primary"
-            onClick={() => handleFilter('status', selectedKeys[0])}
-            icon={<SearchOutlined />}
-            size="small"
-            style={{ width: 90, marginRight: 8 }}
-          >
-            Search
-          </Button>
-          <Button onClick={() => {
-            clearFilters();
-            handleFilter('status', undefined);
-          }} size="small" style={{ width: 90 }}>
-            Reset
-          </Button>
-        </div>
-      ),
+      filterDropdown: (props: any) => <EnumFilter 
+                                        options={CONTRACT_STATUSES} 
+                                        {...props} 
+                                        element= {{dataIndex:'status', title:'status'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Location',

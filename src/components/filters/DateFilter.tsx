@@ -1,47 +1,79 @@
-import React from 'react';
-import { Input, Button, Select } from 'antd';
+import React, { useState } from 'react';
+import { Button, DatePicker } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
+import moment from 'moment';
 
-const { Option } = Select;
-type DateFilterProps= {
-    title:string
-    setSelectedKeys:any, 
-    selectedKeys:any, 
-    confirm:Function, 
-    clearFilters:Function }
-const DateFilter: React.FC<DateFilterProps> =  ({ title,setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
-  const handleFilter = (type: string, value: any) => {
-    confirm({
-      closeDropdown: true,
-    });
+type DateFilterProps = {
+  title: string;
+  setSelectedKeys: any;
+  selectedKeys: any;
+  confirm: Function;
+  clearFilters: Function;
+};
+
+const DateFilter: React.FC<DateFilterProps> = ({
+  title,
+  setSelectedKeys,
+  selectedKeys,
+  confirm,
+  clearFilters,
+}) => {
+  const [minDate, setMinDate] = useState<moment.Moment | null>(null);
+  const [maxDate, setMaxDate] = useState<moment.Moment | null>(null);
+
+  const handleFilter = () => {
+    const filterValue = {
+      type: 'range',
+      min: minDate ? minDate.toISOString() : null,
+      max: maxDate ? maxDate.toISOString() : null,
+    };
+    setSelectedKeys([filterValue]);
+    confirm({ closeDropdown: true });
   };
 
-    return(
-        <div style={{ padding: 8 }}>
-          <Input
-              placeholder={`Search ${title}`}
-              value={selectedKeys[0]}
-              onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-              onPressEnter={() => handleFilter(title, selectedKeys[0])}
-              style={{ marginBottom: 8, display: 'block' }}
-            />
-          <Button
-            type="primary"
-            onClick={() => handleFilter('direction', selectedKeys[0])}
-            icon={<SearchOutlined />}
-            size="small"
-            style={{ width: 90, marginRight: 8 }}
-          >
-            Search
-          </Button>
-          <Button onClick={() => {
-            clearFilters();
-            handleFilter('direction', undefined);
-          }} size="small" style={{ width: 90 }}>
-            Reset
-          </Button>
-        </div>
-    )
-}
+  const handleReset = () => {
+    clearFilters();
+    setMinDate(null);
+    setMaxDate(null);
+    setSelectedKeys([]);
+    confirm({ closeDropdown: true });
+  };
+
+  return (
+    <div style={{ padding: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <span style={{ marginRight: 8 }}>Min</span>
+        <DatePicker
+          placeholder="Min"
+          value={minDate}
+          onChange={date => setMinDate(date)}
+          style={{ width: '120px' }}
+        />
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <span style={{ marginRight: 8 }}>Max</span>
+        <DatePicker
+          placeholder="Max"
+          value={maxDate}
+          onChange={date => setMaxDate(date)}
+          style={{ width: '120px' }}
+        />
+      </div>
+
+      <Button
+        type="primary"
+        onClick={handleFilter}
+        icon={<SearchOutlined />}
+        size="small"
+        style={{ width: 90, marginRight: 8 }}
+      >
+        Search
+      </Button>
+      <Button onClick={handleReset} size="small" style={{ width: 90 }}>
+        Reset
+      </Button>
+    </div>
+  );
+};
 
 export default DateFilter;

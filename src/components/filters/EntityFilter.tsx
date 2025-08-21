@@ -1,8 +1,7 @@
 import React from 'react';
-import { Input, Button, Select } from 'antd';
+import { Input, Button } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 
-const { Option } = Select;
 type EntityFilterProps= {
     element:{title:string, dataIndex:string},
     setSelectedKeys:any, 

@@ -1,47 +1,74 @@
-import React from 'react';
-import { Input, Button, Select } from 'antd';
+import React, { useState } from 'react';
+import { Button, InputNumber } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 
-const { Option } = Select;
-type NumberFilterProps= {
-    title:string
-    setSelectedKeys:any, 
-    selectedKeys:any, 
-    confirm:Function, 
-    clearFilters:Function }
-const NumberFilter: React.FC<NumberFilterProps> =  ({ title,setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
-  const handleFilter = (type: string, value: any) => {
-    confirm({
-      closeDropdown: true,
-    });
+type NumberFilterProps = {
+  element: { title: string; dataIndex: string };
+  setSelectedKeys: any;
+  selectedKeys: any;
+  confirm: Function;
+  clearFilters: Function;
+};
+
+const NumberFilter: React.FC<NumberFilterProps> = ({
+  element,
+  setSelectedKeys,
+  selectedKeys,
+  confirm,
+  clearFilters,
+}) => {
+  const [minRange, setMinRange] = useState<number | null>(null);
+  const [maxRange, setMaxRange] = useState<number | null>(null);
+
+  const handleFilter = () => {
+    const filterValue = { type: 'range', min: minRange, max: maxRange };
+    setSelectedKeys([filterValue]);
+    confirm({ closeDropdown: true });
   };
 
-    return(
-        <div style={{ padding: 8 }}>
-          <Input
-              placeholder={`Search ${title}`}
-              value={selectedKeys[0]}
-              onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-              onPressEnter={() => handleFilter(title, selectedKeys[0])}
-              style={{ marginBottom: 8, display: 'block' }}
-            />
-          <Button
-            type="primary"
-            onClick={() => handleFilter('direction', selectedKeys[0])}
-            icon={<SearchOutlined />}
-            size="small"
-            style={{ width: 90, marginRight: 8 }}
-          >
-            Search
-          </Button>
-          <Button onClick={() => {
-            clearFilters();
-            handleFilter('direction', undefined);
-          }} size="small" style={{ width: 90 }}>
-            Reset
-          </Button>
-        </div>
-    )
-}
+  const handleReset = () => {
+    clearFilters();
+    setMinRange(null);
+    setMaxRange(null);
+    setSelectedKeys([]);
+    confirm({ closeDropdown: true });
+  };
+
+  return (
+    <div style={{ padding: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <span style={{ marginRight: 8 }}>Min</span>
+        <InputNumber
+          placeholder="Min"
+          value={minRange}
+          onChange={value => setMinRange(value)}
+          style={{ width: '100px' }}
+        />
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <span style={{ marginRight: 8 }}>Max</span>
+        <InputNumber
+          placeholder="Max"
+          value={maxRange}
+          onChange={value => setMaxRange(value)}
+          style={{ width: '100px' }}
+        />
+      </div>
+
+      <Button
+        type="primary"
+        onClick={handleFilter}
+        icon={<SearchOutlined />}
+        size="small"
+        style={{ width: 90, marginRight: 8 }}
+      >
+        Search
+      </Button>
+      <Button onClick={handleReset} size="small" style={{ width: 90 }}>
+        Reset
+      </Button>
+    </div>
+  );
+};
 
 export default NumberFilter;
