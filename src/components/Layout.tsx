@@ -5,10 +5,12 @@ import {
   ContainerOutlined,
   DollarOutlined,
   HomeOutlined,
+  LogoutOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import { Breadcrumb, Layout, Menu, theme, ConfigProvider } from 'antd';
 import {  MappingAlgorithm} from 'antd/es/theme';
+import { logout } from '../services/authService';
 
 const { Header, Content, Footer, Sider } = Layout;
 
@@ -19,15 +21,17 @@ function getItem(
   key: React.Key,
   icon?: React.ReactNode,
   children?: MenuItem[],
+  onClick?: () => void
 ): MenuItem {
   return {
     key,
     icon,
     children,
     label,
+    onClick
   } as MenuItem;
 }
-const items: MenuItem[] = [
+const baseItems: MenuItem[] = [
     getItem(<Link to="/buildings">Buildings</Link>, '/buildings', <BankOutlined />),
     getItem(<Link to="/locations">Locations</Link>, '/locations', <HomeOutlined />),
     getItem(<Link to="/contracts">Contracts</Link>, '/contracts', <ContainerOutlined />),
@@ -41,12 +45,23 @@ const AppLayout: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
 
+  const handleMenuClick = ({ key }: { key: React.Key }) => {
+    if (key === 'logout') {
+      logout();
+    }
+  };
+
+  const items: MenuItem[] = [
+    ...baseItems,
+    getItem("Logout", "logout", <LogoutOutlined />),
+  ];
+
   return (
     <ConfigProvider theme={{algorithm:theme.darkAlgorithm}}>
       <Layout style={{ minHeight: '100vh' }}>
         <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
           <div className="demo-logo-vertical" />
-          <Menu theme="dark" selectedKeys={[location.pathname]} mode="inline" items={items} />
+          <Menu theme="dark" selectedKeys={[location.pathname]} mode="inline" items={items} onClick={handleMenuClick}/>
         </Sider>
         <Layout>
           <Content style={{ margin: '0 16px' }}>
