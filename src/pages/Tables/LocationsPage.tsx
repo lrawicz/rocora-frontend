@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Location, LocationStatus } from '../interfaces/location';
-import { getAllLocations, createLocation, updateLocation, removeLocation } from '../services/locationService';
+import { Location, LOCATION_STATUSES } from '../../interfaces/location';
+import { getAllLocations, createLocation, updateLocation, removeLocation } from '../../services/locationService';
 
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
-import LocationForm from '../components/forms/LocationForm';
+import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import LocationForm from '../../components/forms/LocationForm';
 import { Table, Button, Modal, message } from 'antd';
-import { Pagination } from '../interfaces/pagination';
+import { Pagination } from '../../interfaces/pagination';
+import StringFilter from '../../components/filters/StringFilter';
 
 const LocationsPage: React.FC = () => {
   const [locations, setLocations] = useState<Pagination<Location>>({
@@ -18,15 +19,16 @@ const LocationsPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(10);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingLocation, setEditingLocation] = useState<Location | null>(null);
+  const [filters, setFilters] = useState<Record<string, any>>({});
 
   const fetchLocations = async () => {
-    const data = await getAllLocations(currentPage, pageSize);
+    const data = await getAllLocations(currentPage, pageSize, filters);
     setLocations(data);
   };
 
   useEffect(() => {
     fetchLocations();
-  }, [currentPage, pageSize]);
+  }, [currentPage, pageSize, filters]);
 
   const handleCreate = () => {
     setEditingLocation(null);
@@ -50,7 +52,7 @@ const LocationsPage: React.FC = () => {
 
   const handleSave = async (location: Location) => {
     try {
-      const data:any = {...location, buildingId: location.building.id}
+      const data:any = {...location}
       delete data["building"]
       if (editingLocation) {
         await updateLocation(editingLocation.id, data);
@@ -70,6 +72,13 @@ const LocationsPage: React.FC = () => {
     setIsModalVisible(false);
   };
 
+  const handleFilter = (dataIndex: string, value: any) => {
+    setFilters(prevFilters => ({
+      ...prevFilters,
+      [dataIndex]: value,
+    }));
+  };
+
   const columns = [
     {
       title: 'ID',
@@ -80,6 +89,9 @@ const LocationsPage: React.FC = () => {
       title: 'Name',
       dataIndex: 'name',
       key: 'name',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <StringFilter {...props} dataIndex="name" />
+
     },
     {
       title: 'Status',
@@ -91,6 +103,8 @@ const LocationsPage: React.FC = () => {
       dataIndex: ['building', 'direction'],
       key: 'building',
     },
+    //  ...getTextFilterProps('name', handleFilter),
+    
     {
       title: 'Actions',
       key: 'actions',
@@ -114,19 +128,21 @@ const LocationsPage: React.FC = () => {
       <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate} style={{ marginBottom: '20px' }}>
         Create Location
       </Button>
-      <Table 
-        dataSource={locations.items} 
-        columns={columns} 
-        rowKey="id" 
-        pagination={{
-          current: currentPage,
-          pageSize: pageSize,
-          total: locations.total,
-        }}
-        onChange={handleTableChange}
-      />
+      <div className="table-container">
+        <Table 
+          dataSource={locations.items} 
+          columns={columns} 
+          rowKey="id" 
+          pagination={{
+            current: currentPage,
+            pageSize: pageSize,
+            total: locations.total,
+          }}
+          onChange={handleTableChange}
+        />
+      </div>
       <LocationForm
-        visible={isModalVisible}
+        open={isModalVisible}
         location={editingLocation}
         onSave={handleSave}
         onCancel={handleCancel}

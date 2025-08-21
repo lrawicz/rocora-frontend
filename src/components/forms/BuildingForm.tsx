@@ -4,13 +4,13 @@ import { Form, Input, Modal } from 'antd';
 import { Building } from '../../interfaces/building';
 
 interface BuildingFormProps {
-  visible: boolean;
+  open: boolean;
   building: Building | null;
   onSave: (building: Building) => void;
   onCancel: () => void;
 }
 
-const BuildingForm: React.FC<BuildingFormProps> = ({ visible, building, onSave, onCancel }) => {
+const BuildingForm: React.FC<BuildingFormProps> = ({ open: visible, building, onSave, onCancel }) => {
   const [form] = Form.useForm();
 
   useEffect(() => {
@@ -30,7 +30,7 @@ const BuildingForm: React.FC<BuildingFormProps> = ({ visible, building, onSave, 
   return (
     <Modal
       title={building ? 'Edit Building' : 'Create Building'}
-      visible={visible}
+      open={visible}
       onOk={handleOk}
       onCancel={onCancel}
     >

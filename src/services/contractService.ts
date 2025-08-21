@@ -2,8 +2,19 @@ import api from './api';
 import { Contract, ContractStatus, TaskAmount } from '../interfaces/contract';
 import { Pagination } from '../interfaces/pagination';
 
-export const getAllContracts = async (page: number, limit: number): Promise<Pagination<Contract>> => {
-  const response = await api.get(`/contract?page=${page}&limit=${limit}`);
+export const getAllContracts = async (page: number, limit: number, filters: any = {}): Promise<Pagination<Contract>> => {
+  const queryParams = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+
+  Object.keys(filters).forEach(key => {
+    if (filters[key]) {
+      queryParams.append(key, filters[key]);
+    }
+  });
+
+  const response = await api.get(`/contract?${queryParams.toString()}`);
   return response.data;
 };
 

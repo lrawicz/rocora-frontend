@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Building } from '../interfaces/building';
-import { getAllBuildings, createBuilding, removeBuilding, updateBuilding } from '../services/buildingService';
-import { Pagination } from '../interfaces/pagination';
-import { Table, Button, Modal, message } from 'antd';
-import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
-import BuildingForm from '../components/forms/BuildingForm';
+import { Building } from '../../interfaces/building';
+import { getAllBuildings, createBuilding, removeBuilding, updateBuilding } from '../../services/buildingService';
+import { Pagination } from '../../interfaces/pagination';
+import { Table, Button, Modal, message, Input } from 'antd';
+import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import BuildingForm from '../../components/forms/BuildingForm';
+import StringFilter from '../../components/filters/StringFilter';
 
 const BuildingsPage: React.FC = () => {
   const [buildings, setBuildings] = useState<Pagination<Building>>({
@@ -13,20 +14,20 @@ const BuildingsPage: React.FC = () => {
     page: 0,
     limit: 0
   });
-  const [newBuilding, setNewBuilding] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingBuilding, setEditingBuilding] = useState<Building | null>(null);
+  const [filters, setFilters] = useState<Record<string, any>>({});
 
   const fetchBuildings = async () => {
-    const data = await getAllBuildings(currentPage, pageSize);
+    const data = await getAllBuildings(currentPage, pageSize, filters);
     setBuildings(data);
   };
 
   useEffect(() => {
     fetchBuildings();
-  }, [currentPage, pageSize]);
+  }, [currentPage, pageSize, filters]);
 
   const handleCreate = () => {
     setEditingBuilding(null);
@@ -68,6 +69,13 @@ const BuildingsPage: React.FC = () => {
     setIsModalVisible(false);
   };
 
+  const handleFilter = (dataIndex: string, value: any) => {
+    setFilters(prevFilters => ({
+      ...prevFilters,
+      [dataIndex]: value,
+    }));
+  };
+
   const columns = [
     {
       title: 'ID',
@@ -78,6 +86,8 @@ const BuildingsPage: React.FC = () => {
       title: 'Direction',
       dataIndex: 'direction',
       key: 'direction',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <StringFilter {...props} dataIndex="direction" />
     },
     {
       title: 'Actions',
@@ -102,19 +112,21 @@ const BuildingsPage: React.FC = () => {
       <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate} style={{ marginBottom: '20px' }}>
         Create Building
       </Button>
-      <Table
-        dataSource={buildings.items}
-        columns={columns}
-        rowKey="id"
-        pagination={{
-          current: currentPage,
-          pageSize: pageSize,
-          total: buildings.total,
-        }}
-        onChange={handleTableChange}
-      />
+      <div className="table-container">
+        <Table
+          dataSource={buildings.items}
+          columns={columns}
+          rowKey="id"
+          pagination={{
+            current: currentPage,
+            pageSize: pageSize,
+            total: buildings.total,
+          }}
+          onChange={handleTableChange}
+        />
+      </div>
       <BuildingForm
-        visible={isModalVisible}
+        open={isModalVisible}
         building={editingBuilding}
         onSave={handleSave}
         onCancel={handleCancel}

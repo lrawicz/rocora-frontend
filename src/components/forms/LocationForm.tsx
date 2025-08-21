@@ -8,13 +8,13 @@ import { getAllBuildings } from '../../services/buildingService';
 const { Option } = Select;
 
 interface LocationFormProps {
-  visible: boolean;
+  open: boolean;
   location: Location | null;
   onSave: (location: Location) => void;
   onCancel: () => void;
 }
 
-const LocationForm: React.FC<LocationFormProps> = ({ visible, location, onSave, onCancel }) => {
+const LocationForm: React.FC<LocationFormProps> = ({ open: visible, location, onSave, onCancel }) => {
   const [form] = Form.useForm();
   const [buildings, setBuildings] = useState<Building[]>([]);
 
@@ -28,7 +28,7 @@ const LocationForm: React.FC<LocationFormProps> = ({ visible, location, onSave, 
 
   useEffect(() => {
     if (location) {
-      form.setFieldsValue(location);
+      form.setFieldsValue({...location, buildingId: location.building.id});
     } else {
       form.resetFields();
     }
@@ -36,14 +36,16 @@ const LocationForm: React.FC<LocationFormProps> = ({ visible, location, onSave, 
 
   const handleOk = () => {
     form.validateFields().then(values => {
-      onSave({ ...location, ...values });
+      let buildingId = values.buildingId
+      delete values["buildingId"]
+      onSave({ ...location, ...values, buildingId: buildingId });
     });
   };
 
   return (
     <Modal
       title={location ? 'Edit Location' : 'Create Location'}
-      visible={visible}
+      open={visible}
       onOk={handleOk}
       onCancel={onCancel}
     >

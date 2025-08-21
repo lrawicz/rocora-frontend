@@ -9,13 +9,13 @@ import moment from 'moment';
 const { Option } = Select;
 
 interface PaymentFormProps {
-  visible: boolean;
+  open: boolean;
   payment: Payment | null;
   onSave: (payment: Payment) => void;
   onCancel: () => void;
 }
 
-const PaymentForm: React.FC<PaymentFormProps> = ({ visible, payment, onSave, onCancel }) => {
+const PaymentForm: React.FC<PaymentFormProps> = ({ open: visible, payment, onSave, onCancel }) => {
   const [form] = Form.useForm();
   const [contracts, setContracts] = useState<Contract[]>([]);
 
@@ -32,6 +32,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ visible, payment, onSave, onC
       form.setFieldsValue({
         ...payment,
         date: moment(payment.date),
+        contractId: payment.contract.id
       });
     } else {
       form.resetFields();
@@ -47,7 +48,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ visible, payment, onSave, onC
   return (
     <Modal
       title={payment ? 'Edit Payment' : 'Create Payment'}
-      visible={visible}
+      open={visible}
       onOk={handleOk}
       onCancel={onCancel}
     >

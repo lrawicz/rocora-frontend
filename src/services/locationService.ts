@@ -2,8 +2,19 @@ import api from './api';
 import { Location, LocationStatus } from '../interfaces/location';
 import { Pagination } from '../interfaces/pagination';
 
-export const getAllLocations = async (page: number, limit: number): Promise<Pagination<Location>> => {
-  const response = await api.get(`/location?page=${page}&limit=${limit}`);
+export const getAllLocations = async (page: number, limit: number, filters: any = {}): Promise<Pagination<Location>> => {
+  const queryParams = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+
+  Object.keys(filters).forEach(key => {
+    if (filters[key]) {
+      queryParams.append(key, filters[key]);
+    }
+  });
+
+  const response = await api.get(`/location?${queryParams.toString()}`);
   return response.data;
 };
 

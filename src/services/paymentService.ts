@@ -2,8 +2,19 @@ import api from './api';
 import { Payment, PaymentType } from '../interfaces/payment';
 import { Pagination } from '../interfaces/pagination';
 
-export const getAllPayments = async (page: number, limit: number): Promise<Pagination<Payment>> => {
-  const response = await api.get(`/payment?page=${page}&limit=${limit}`);
+export const getAllPayments = async (page: number, limit: number, filters: any = {}): Promise<Pagination<Payment>> => {
+  const queryParams = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+
+  Object.keys(filters).forEach(key => {
+    if (filters[key]) {
+      queryParams.append(key, filters[key]);
+    }
+  });
+
+  const response = await api.get(`/payment?${queryParams.toString()}`);
   return response.data;
 };
 

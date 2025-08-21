@@ -4,8 +4,19 @@ import { Pagination } from '../interfaces/pagination';
 
 const API_KEY = process.env.REACT_APP_API_KEY;
 
-export const getAllBuildings = async (page: number, limit: number): Promise<Pagination<Building>> => {
-  const response = await api.get(`/building?page=${page}&limit=${limit}`);
+export const getAllBuildings = async (page: number, limit: number, filters: any = {}): Promise<Pagination<Building>> => {
+  const queryParams = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+
+  Object.keys(filters).forEach(key => {
+    if (filters[key]) {
+      queryParams.append(key, filters[key]);
+    }
+  });
+
+  const response = await api.get(`/building?${queryParams.toString()}`);
   return response.data;
 };
 
