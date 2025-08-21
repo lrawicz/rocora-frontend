@@ -87,7 +87,11 @@ const BuildingsPage: React.FC = () => {
       dataIndex: 'direction',
       key: 'direction',
       filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
-      filterDropdown: (props: any) => <StringFilter {...props} dataIndex="direction" />
+      filterDropdown: (props: any) => <StringFilter 
+                                        {...props} 
+                                        element= {{dataIndex:'direction', title:'Direction'}} 
+                                        handleFilter={handleFilter}
+                                      />
     },
     {
       title: 'Actions',

@@ -7,6 +7,7 @@ import LocationForm from '../../components/forms/LocationForm';
 import { Table, Button, Modal, message } from 'antd';
 import { Pagination } from '../../interfaces/pagination';
 import StringFilter from '../../components/filters/StringFilter';
+import EnumFilter from '../../components/filters/EnumFilter';
 
 const LocationsPage: React.FC = () => {
   const [locations, setLocations] = useState<Pagination<Location>>({
@@ -90,13 +91,23 @@ const LocationsPage: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
-      filterDropdown: (props: any) => <StringFilter {...props} dataIndex="name" />
+      filterDropdown: (props: any) => <StringFilter 
+                                      {...props} 
+                                      element={{dataIndex:'name', title:'Name'}}
+                                      />
 
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => <EnumFilter 
+                                      options={LOCATION_STATUSES} 
+                                      {...props} 
+                                      element={{dataIndex:'name', title:'Name'}}
+                                      />
+      
     },
     {
       title: 'Building',
