@@ -2,6 +2,7 @@ import { Location } from './location';
 import { Payment } from './payment';
 
 export type TaskAmount = {
+  key: string;
   amount: number;
   startDate: Date;
   months: number;
