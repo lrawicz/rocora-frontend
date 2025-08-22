@@ -6,6 +6,7 @@ import {
   DollarOutlined,
   HomeOutlined,
   LogoutOutlined,
+  ToolOutlined,
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 import {  Layout, Menu, theme, ConfigProvider } from 'antd';
@@ -35,6 +36,7 @@ const baseItems: MenuItem[] = [
     getItem(<Link to="/locations">Locations</Link>, '/locations', <HomeOutlined />),
     getItem(<Link to="/contracts">Contracts</Link>, '/contracts', <ContainerOutlined />),
     getItem(<Link to="/payments">Payments</Link>, '/payments', <DollarOutlined />),
+    getItem(<Link to="/repairs">Repairs</Link>, '/repairs', <ToolOutlined />),
 ];
 
 const AppLayout: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
