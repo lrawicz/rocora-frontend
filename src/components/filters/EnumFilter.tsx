@@ -9,12 +9,16 @@ type EnumFilterProps= {
     setSelectedKeys:any, 
     selectedKeys:any, 
     confirm:Function, 
-    clearFilters:Function }
-const EnumFilter: React.FC<EnumFilterProps> =  ({ element, options,setSelectedKeys, selectedKeys, confirm, clearFilters }) => {
-  const handleFilter = (type: string, value: any) => {
+    clearFilters:Function,
+    callback:Function
+   }
+const EnumFilter: React.FC<EnumFilterProps> =  ({ element, options,setSelectedKeys, selectedKeys, confirm, clearFilters,callback }) => {
+  const internalHandleFilter = (type: string, value: any) => {
     confirm({
       closeDropdown: true,
     });
+    callback(element.dataIndex, value);
+
   };
 
     return(
@@ -32,7 +36,7 @@ const EnumFilter: React.FC<EnumFilterProps> =  ({ element, options,setSelectedKe
             </Select>
             <Button
               type="primary"
-              onClick={() => handleFilter(element.dataIndex, selectedKeys[0])}
+              onClick={() => internalHandleFilter(element.dataIndex, selectedKeys[0])}
               icon={<SearchOutlined />}
               size="small"
               style={{ width: 90, marginRight: 8 }}
@@ -41,7 +45,7 @@ const EnumFilter: React.FC<EnumFilterProps> =  ({ element, options,setSelectedKe
             </Button>
           <Button onClick={() => {
             clearFilters();
-            handleFilter(element.dataIndex, undefined);
+            internalHandleFilter(element.dataIndex, undefined);
           }} size="small" style={{ width: 90 }}>
             Reset
           </Button>

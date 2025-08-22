@@ -9,6 +9,7 @@ type DateFilterProps = {
   selectedKeys: any;
   confirm: Function;
   clearFilters: Function;
+  callback:Function;
 };
 
 const DateFilter: React.FC<DateFilterProps> = ({
@@ -17,11 +18,12 @@ const DateFilter: React.FC<DateFilterProps> = ({
   selectedKeys,
   confirm,
   clearFilters,
+  callback
 }) => {
   const [minDate, setMinDate] = useState<moment.Moment | null>(null);
   const [maxDate, setMaxDate] = useState<moment.Moment | null>(null);
 
-  const handleFilter = () => {
+  const internalHandleFilter = () => {
     const filterValue = {
       type: 'range',
       min: minDate ? minDate.toISOString() : null,
@@ -29,6 +31,7 @@ const DateFilter: React.FC<DateFilterProps> = ({
     };
     setSelectedKeys([filterValue]);
     confirm({ closeDropdown: true });
+    callback(title, filterValue);
   };
 
   const handleReset = () => {
@@ -62,7 +65,7 @@ const DateFilter: React.FC<DateFilterProps> = ({
 
       <Button
         type="primary"
-        onClick={handleFilter}
+        onClick={internalHandleFilter}
         icon={<SearchOutlined />}
         size="small"
         style={{ width: 90, marginRight: 8 }}

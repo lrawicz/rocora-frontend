@@ -3,9 +3,9 @@ import React, { useEffect, useState } from 'react';
 import { Form, Input, Modal, DatePicker, Select, Tabs, Table, Button, InputNumber } from 'antd';
 import { Contract, CONTRACT_STATUSES, TaskAmount } from '../../interfaces/contract';
 import { Location } from '../../interfaces/location';
-import { getAllLocations } from '../../services/locationService';
 import moment from 'moment';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { locationService } from '../../services/locationService';
 
 const { Option } = Select;
 const { TabPane } = Tabs;
@@ -49,7 +49,7 @@ const ContractForm: React.FC<ContractFormProps> = ({ open: visible, contract, on
 
   useEffect(() => {
     const fetchLocations = async () => {
-      const data = await getAllLocations(1, 100);
+      const data = await locationService.getAll(1, 100);
       setLocations(data.items);
     };
     fetchLocations();

@@ -8,14 +8,15 @@ type StringFilterProps= {
     selectedKeys:any, 
     confirm:Function, 
     clearFilters:Function,
-    handleFilter:Function
+    callback:Function
    }
-const StringFilter: React.FC<StringFilterProps> =  ({ element, setSelectedKeys, selectedKeys, confirm, clearFilters, handleFilter }) => {
-  // const handleFilter = (type: string, value: any) => {
-  //   confirm({
-  //     closeDropdown: true,
-  //   });
-  // };
+const StringFilter: React.FC<StringFilterProps> =  ({ element, setSelectedKeys, selectedKeys, confirm, clearFilters, callback }) => {
+  const handleFilter = (type: string, value: any) => {
+    confirm({
+      closeDropdown: true,
+    });
+    callback(element.dataIndex, value);
+  };
 
     return(
         <div style={{ padding: 8 }}>
@@ -37,7 +38,7 @@ const StringFilter: React.FC<StringFilterProps> =  ({ element, setSelectedKeys, 
           </Button>
           <Button onClick={() => {
             clearFilters();
-            handleFilter('direction', undefined);
+            handleFilter(element.dataIndex, undefined);
           }} size="small" style={{ width: 90 }}>
             Reset
           </Button>

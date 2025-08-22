@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Form, Input, Modal, Select } from 'antd';
 import { Location, LOCATION_STATUSES } from '../../interfaces/location';
 import { Building } from '../../interfaces/building';
-import { getAllBuildings } from '../../services/buildingService';
+import { buildingService } from '../../services/buildingService';
 
 const { Option } = Select;
 
@@ -20,7 +20,7 @@ const LocationForm: React.FC<LocationFormProps> = ({ open: visible, location, on
 
   useEffect(() => {
     const fetchBuildings = async () => {
-      const data = await getAllBuildings(1, 100); // Fetch all buildings
+      const data = await buildingService.getAll(1, 100);
       setBuildings(data.items);
     };
     fetchBuildings();

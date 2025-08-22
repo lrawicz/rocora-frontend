@@ -8,6 +8,7 @@ type NumberFilterProps = {
   selectedKeys: any;
   confirm: Function;
   clearFilters: Function;
+  callback:Function;
 };
 
 const NumberFilter: React.FC<NumberFilterProps> = ({
@@ -16,14 +17,16 @@ const NumberFilter: React.FC<NumberFilterProps> = ({
   selectedKeys,
   confirm,
   clearFilters,
+  callback,
 }) => {
   const [minRange, setMinRange] = useState<number | null>(null);
   const [maxRange, setMaxRange] = useState<number | null>(null);
 
-  const handleFilter = () => {
+  const internalHandleFilter = () => {
     const filterValue = { type: 'range', min: minRange, max: maxRange };
     setSelectedKeys([filterValue]);
     confirm({ closeDropdown: true });
+    callback(element.dataIndex, JSON.stringify(filterValue));
   };
 
   const handleReset = () => {
@@ -57,7 +60,7 @@ const NumberFilter: React.FC<NumberFilterProps> = ({
 
       <Button
         type="primary"
-        onClick={handleFilter}
+        onClick={internalHandleFilter}
         icon={<SearchOutlined />}
         size="small"
         style={{ width: 90, marginRight: 8 }}

@@ -3,8 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { Form, Modal, DatePicker, Select, InputNumber } from 'antd';
 import { Payment, PAYMENT_TYPE } from '../../interfaces/payment';
 import { Contract } from '../../interfaces/contract';
-import { getAllContracts } from '../../services/contractService';
 import moment from 'moment';
+import { constractService } from '../../services/contractService';
 
 const { Option } = Select;
 
@@ -21,7 +21,7 @@ const PaymentForm: React.FC<PaymentFormProps> = ({ open: visible, payment, onSav
 
   useEffect(() => {
     const fetchContracts = async () => {
-      const data = await getAllContracts(1, 100); // Fetch all contracts
+      const data = await constractService.getAll(1, 100); // Fetch all contracts
       setContracts(data.items);
     };
     fetchContracts();

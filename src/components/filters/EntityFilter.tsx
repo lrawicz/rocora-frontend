@@ -1,31 +1,44 @@
-import React from 'react';
-import { Input, Button } from 'antd';
+import React, { use, useEffect, useState } from 'react';
+import { Input, Button, Select } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
+import BaseService from '../../services/BaseService';
+const { Option } = Select;
 
 type EntityFilterProps= {
     element:{title:string, dataIndex:string},
+    entityService:BaseService<any>,
+
     setSelectedKeys:any, 
     selectedKeys:any, 
     confirm:Function, 
     clearFilters:Function,
-    handleFilter:Function
-   }
-const EntityFilter: React.FC<EntityFilterProps> =  ({ element, setSelectedKeys, selectedKeys, confirm, clearFilters, handleFilter }) => {
-  // const handleFilter = (type: string, value: any) => {
-  //   confirm({
-  //     closeDropdown: true,
-  //   });
-  // };
 
+    callback:Function
+   }
+const EntityFilter: React.FC<EntityFilterProps> =  ({ element,entityService, setSelectedKeys, selectedKeys, confirm, clearFilters, callback }) => {
+  const handleFilter = (type: string, value: any) => {
+    confirm({closeDropdown: true});
+    callback(value)
+  };
+  const [options, setOptions] = useState<any[]>([]) 
+  useEffect(() => {
+    entityService.getAllWithoutPagination().then(data => {
+      setOptions(data.items)
+    })
+  },[])
     return(
         <div style={{ padding: 8 }}>
-          <Input
-              placeholder={`Search ${element.title}`}
+          <Select
+              mode="multiple"
+              placeholder={`Select ${element.title}`}
               value={selectedKeys[0]}
-              onChange={e => setSelectedKeys(e.target.value ? [e.target.value] : [])}
-              onPressEnter={() => handleFilter(element.dataIndex, selectedKeys[0])}
-              style={{ marginBottom: 8, display: 'block' }}
-            />
+              onChange={value => setSelectedKeys(value ? [value] : [])}
+              style={{ width: 188, marginBottom: 8, display: 'block' }}
+            >
+              {options.map(item => (
+                <Option key={item.id} value={item.name}>{item.name}</Option>
+              ))}
+            </Select>
           <Button
             type="primary"
             onClick={() => handleFilter(element.dataIndex, selectedKeys[0])}
