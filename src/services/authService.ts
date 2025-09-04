@@ -7,7 +7,14 @@ const TOKEN_KEY = 'jwt_token';
 const isTokenExpired = (token: string): boolean => {
   try {
     const { exp } = jwtDecode<{ exp: number }>(token);
-    if (Date.now() >= exp * 1000) {
+    if (!exp) {
+      return true; // Un token sin fecha de expiración no es válido.
+    }
+
+    const nowInSeconds = Math.round(Date.now() / 1000);
+    const bufferSeconds = 30; // 30 segundos de margen
+
+    if (nowInSeconds >= exp - bufferSeconds) {
       return true;
     }
   } catch (error) {

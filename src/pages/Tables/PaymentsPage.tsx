@@ -7,6 +7,8 @@ import NumberFilter from '../../components/filters/NumberFilter';
 import DateFilter from '../../components/filters/DateFilter';
 import EnumFilter from '../../components/filters/EnumFilter';
 import { Payment, PAYMENT_TYPE } from '../../interfaces/payment';
+import EntityFilter from '../../components/filters/EntityFilter';
+import { constractService } from '../../services/contractService';
 
 const PaymentsPage: React.FC = () => {
   const columns = (handleFilter: (dataIndex: string, value: any) => void) => [
@@ -52,9 +54,20 @@ const PaymentsPage: React.FC = () => {
       ),
     },
     {
-      title: 'Location',
-      dataIndex: ['contract', 'location', 'name'],
-      key: 'location',
+      title: 'Contract',
+      dataIndex: 'contractDisplayName',
+      key: 'building',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => (
+        <EntityFilter
+          {...props}
+          element= {{ title: "contract", dataIndex: "contractId" }}
+          entityService={constractService}
+          valueKey= "id"
+          displayKey= "displayName"
+          callback={handleFilter}
+        />
+      ),
     },
   ];
 

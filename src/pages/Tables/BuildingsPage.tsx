@@ -16,7 +16,7 @@ const BuildingsPage: React.FC = () => {
       key: 'id',
       filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
       filterDropdown: (props: any) => (
-        <NumberFilter {...props} element={{ dataIndex: 'id', title: 'ID' }} callback={handleFilter} />
+        <StringFilter {...props} element={{ dataIndex: 'id', title: 'ID' }} callback={handleFilter} />
       ),
     },
     {

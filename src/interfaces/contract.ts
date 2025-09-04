@@ -20,6 +20,7 @@ export interface Contract {
   id: number;
   tenant: string;
   tenantDNI: string;
+  displayName: string;
   startDate: Date;
   endDate: Date;
   sheduleAmount: TaskAmount[];

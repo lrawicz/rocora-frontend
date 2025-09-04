@@ -8,6 +8,8 @@ import StringFilter from '../../components/filters/StringFilter';
 import DateFilter from '../../components/filters/DateFilter';
 import EnumFilter from '../../components/filters/EnumFilter';
 import { Contract, CONTRACT_STATUSES } from '../../interfaces/contract';
+import { locationService } from '../../services/locationService';
+import EntityFilter from '../../components/filters/EntityFilter';
 
 const ContractsPage: React.FC = () => {
   const columns = (handleFilter: (dataIndex: string, value: any) => void) => [
@@ -74,7 +76,18 @@ const ContractsPage: React.FC = () => {
       title: 'Location',
       dataIndex: ['location', 'name'],
       key: 'location',
-    },
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => (
+        <EntityFilter
+          {...props}
+          element= {{ title: "location", dataIndex: "locationId" }}
+          entityService={locationService}
+          valueKey= "id"
+          displayKey= "name"
+          callback={handleFilter}
+        />
+      ),
+    }
   ];
 
   const prepareDataForSave = (contract: Contract) => {

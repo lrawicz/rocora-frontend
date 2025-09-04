@@ -3,10 +3,11 @@ import { SearchOutlined } from '@ant-design/icons';
 import TablePage from '../../components/TablePage';
 import { locationService } from '../../services/locationService';
 import LocationForm from '../../components/forms/LocationForm';
-import NumberFilter from '../../components/filters/NumberFilter';
 import StringFilter from '../../components/filters/StringFilter';
 import EnumFilter from '../../components/filters/EnumFilter';
 import { Location, LOCATION_STATUSES } from '../../interfaces/location';
+import EntityFilter from '../../components/filters/EntityFilter';
+import { buildingService } from '../../services/buildingService';
 
 const LocationsPage: React.FC = () => {
   const columns = (handleFilter: (dataIndex: string, value: any) => void) => [
@@ -16,7 +17,7 @@ const LocationsPage: React.FC = () => {
       key: 'id',
       filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
       filterDropdown: (props: any) => (
-        <NumberFilter {...props} element={{ dataIndex: 'id', title: 'ID' }} callback={handleFilter} />
+        <StringFilter {...props} element={{ dataIndex: 'id', title: 'ID' }} callback={handleFilter} />
       ),
     },
     {
@@ -46,6 +47,17 @@ const LocationsPage: React.FC = () => {
       title: 'Building',
       dataIndex: ['building', 'direction'],
       key: 'building',
+      filterIcon: (filtered: boolean) => <SearchOutlined style={{ color: filtered ? '#1890ff' : undefined }} />,
+      filterDropdown: (props: any) => (
+        <EntityFilter
+          {...props}
+          element= {{ title: "building", dataIndex: "buildingId" }}
+          entityService={buildingService}
+          valueKey= "id"
+          displayKey= "direction"
+          callback={handleFilter}
+        />
+      ),
     },
   ];
 

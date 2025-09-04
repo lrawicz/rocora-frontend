@@ -24,12 +24,12 @@ export default abstract class BaseService<T> {
     const response = await api.get(`/${this.name}?${queryParams.toString()}`);
     return response.data;
   };
-  async getAll (page: number, limit: number, filters: any = {}): Promise<Pagination<T>>  {
+  async getAll (page: number, limit: number, filters: any = {} ): Promise<Pagination<T>>  {
     const queryParams = new URLSearchParams({
       page: page.toString(),
       limit: limit.toString(),
     });
-  
+
     Object.keys(filters).forEach(key => {
       if (filters[key]) {
         queryParams.append(key, filters[key]);
